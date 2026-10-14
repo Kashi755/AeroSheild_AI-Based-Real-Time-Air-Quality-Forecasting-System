@@ -2,5 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+city_hour.csv
+models/india_aqi_forecast_model.joblib
+models/india_aqi_forecast_metrics.json
 .DS_Store
 *.ipynb_checkpoints

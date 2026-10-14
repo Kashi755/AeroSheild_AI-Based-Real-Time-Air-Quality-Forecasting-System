@@ -1,52 +1,32 @@
-# AeroShield — Air Quality Forecasting App
+# AeroShield — Air Quality Monitoring and Forecasting
 
-A Streamlit app that predicts `CO(GT)` concentrations from the UCI Air Quality
-dataset, using an XGBoost regressor for single-point predictions and a
-CNN-BiLSTM deep learning model for 24-hour sequence forecasts.
+A Streamlit app for live OpenAQ pollutant readings and experimental next-hour
+AQI estimates for Indian cities represented in its historical training data.
+The current training dataset covers 26 cities from 2015 through July 2020; it
+does not include Sultanpur or every city in India.
 
 ## Repository layout
 
 ```
 .
-├── app.py                   # Streamlit entrypoint
-├── requirements.txt         # Python dependencies
-├── .gitignore
-├── .streamlit/
-│   └── config.toml          # app theme
-└── models/
-    ├── xgboost_aqi_model.pkl
-    ├── scaler_X.pkl
-    ├── scaler_y.pkl
-    └── cnn_bilstm_model.keras
+├── app.py                       # Streamlit entrypoint
+├── live_monitor.py              # OpenAQ live readings
+├── ml_forecast_component.py     # India AQI forecast UI
+├── train_model.py               # Dataset download and training
+└── models/                      # Generated model and metrics
 ```
 
-The four files under `models/` are **not included here** — they're the
-trained artifacts your training notebook produces. You need to generate them
-yourself and commit them to the repo (see below) before the app will fully
-work; without them the app still loads, it just shows a warning per missing
-artifact and disables that tab.
+## Train the India AQI model
 
-## 1. Get your trained model files into the repo
+Run `python train_model.py`. If `city_hour.csv` is not present, the script
+downloads it from the public Kaggle dataset, then saves the model and
+evaluation metrics under `models/`. The CSV and generated artifacts are
+excluded from Git; rerun training in a fresh checkout before using the
+forecast tab.
 
-Run your training notebook (e.g. `Air_Quality_Forecasting_FIXED.ipynb`) end to
-end. It saves:
-
-- `xgboost_aqi_model.pkl`
-- `scaler_X.pkl`
-- `scaler_y.pkl`
-- `cnn_bilstm_model.keras`
-
-Move/copy those four files into a `models/` folder at the root of this repo
-— or drop them in the repo root and update the four `*_PATH` constants near
-the top of `app.py` to match wherever you put them.
-
-**If any of these files is over 100 MB**, GitHub will reject a normal `git
-push`. Use [Git LFS](https://git-lfs.github.com) instead:
-```bash
-git lfs install
-git lfs track "models/*.keras" "models/*.pkl"
-git add .gitattributes
-```
+The model predicts next-hour AQI for cities in the dataset. Its data ends in
+2020, and its current test MAE is worse than the persistence baseline, so treat
+its estimates as experimental rather than operational forecasts.
 
 ## 2. Push to GitHub
 
@@ -85,15 +65,11 @@ the Python version afterwards, you have to delete the app and redeploy it
 
 ```bash
 pip install -r requirements.txt
+python train_model.py
 streamlit run app.py
 ```
 
 ## Notes
 
-- `requirements.txt` uses `tensorflow-cpu` instead of `tensorflow` — it's a
-  much smaller download and installs faster on Community Cloud's free tier,
-  which helps avoid build timeouts/memory limits. Swap it for `tensorflow`
-  if you deploy somewhere with more resources.
-- If you'd rather not commit model binaries to a public repo, you can instead
-  have `app.py` download them from a release asset, S3/GCS bucket, or Hugging
-  Face Hub at startup — ask if you'd like that version of `load_artifacts()`.
+- Live OpenAQ readings and the AQI forecast are separate features. The
+   forecast uses manually entered readings and is not connected to live data.

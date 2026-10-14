@@ -1,0 +1,24 @@
+{
+  "model": "Random Forest Regressor",
+  "target": "Next-hour CO(GT)",
+  "unit": "mg/m\u00b3",
+  "training_rows": 6138,
+  "testing_rows": 1535,
+  "mae": 0.45106371542491974,
+  "rmse": 0.6550830964622819,
+  "persistence_baseline_mae": 0.5173941368078177,
+  "features": [
+    "CO(GT)",
+    "PT08.S1(CO)",
+    "PT08.S2(NMHC)",
+    "PT08.S3(NOx)",
+    "PT08.S5(O3)",
+    "T",
+    "RH",
+    "AH",
+    "CO_lag_1",
+    "CO_lag_2",
+    "CO_lag_3",
+    "CO_lag_24"
+  ]
+}
